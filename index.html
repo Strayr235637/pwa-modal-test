@@ -834,8 +834,17 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
             document.getElementById('androidSecondErrorModal').style.display = 'none';
         }
         
+        let retryCount = 0;
+
         function retryAction() {
+            retryCount++;
             document.getElementById('secondErrorModal').style.display = 'none';
+            
+            if (retryCount >= 3) {
+                setTimeout(() => closeApp(), 400);
+                return;
+            }
+
             // Simulate retry - show the same error again after delay
             setTimeout(() => {
                 showSecondError();
@@ -848,19 +857,11 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
         // Android modal functions
         function closeAndroidCrashModal() {
             document.getElementById('androidCrashModal').style.display = 'none';
-            // Immediate aggressive crash
-            setTimeout(() => {
-                closeApp();
-            }, 100);
         }
         
         function sendAndroidReport() {
-            // Simulate sending crash report
-            alert('Отчёт о сбое отправлен разработчику');
-            // Immediate crash after report
-            setTimeout(() => {
-                closeApp();
-            }, 100);
+            document.getElementById('androidCrashModal').style.display = 'none';
+            showNativeToast();
         }
         
         function closeAndroidSecondError() {
@@ -868,8 +869,14 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
         }
         
         function retryAndroidAction() {
+            retryCount++;
             document.getElementById('androidSecondErrorModal').style.display = 'none';
-            // Simulate retry - show the same error again after delay
+            
+            if (retryCount >= 3) {
+                setTimeout(() => closeApp(), 400);
+                return;
+            }
+
             setTimeout(() => {
                 showSecondError();
                 if (navigator.vibrate) {
@@ -880,15 +887,14 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
         
         function closeCrashModal() {
             document.getElementById('crashModal').style.display = 'none';
-            setTimeout(() => {
-                closeApp();
-            }, 80);
         }
         
         function sendReport() {
             document.getElementById('crashModal').style.display = 'none';
-            
-            // Show native-looking iOS toast instead of ugly browser alert
+            showNativeToast();
+        }
+
+        function showNativeToast() {
             const toast = document.createElement('div');
             toast.textContent = 'Отчёт о сбое отправлен';
             toast.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(30, 30, 30, 0.9); color: #fff; padding: 14px 22px; border-radius: 12px; font-family: -apple-system, sans-serif; font-size: 15px; z-index: 99999; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);';
@@ -896,7 +902,6 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
 
             setTimeout(() => {
                 toast.remove();
-                closeApp();
             }, 900);
         }
         
@@ -915,18 +920,17 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
             document.body.style.cssText = 'background: #000000 !important; overflow: hidden; pointer-events: none; user-select: none;';
 
             if (os === 'android') {
-                // On Android Chrome PWA can actually close the window
                 document.body.innerHTML = '';
                 try {
                     window.close();
                 } catch (e) {}
             } else {
-                // On iOS / Desktop block reload and leave a black crash screen
                 setTimeout(() => {
                     document.body.innerHTML = '';
                 }, 120);
             }
         }
+        // Operating System Detection
         function isIOS() {
             return /iPad|iPhone|iPod/.test(navigator.userAgent);
         }
