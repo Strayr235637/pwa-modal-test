@@ -887,12 +887,20 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
         
         function sendReport() {
             document.getElementById('crashModal').style.display = 'none';
+            
+            // Show native-looking iOS toast instead of ugly browser alert
+            const toast = document.createElement('div');
+            toast.textContent = 'Отчёт о сбое отправлен';
+            toast.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(30, 30, 30, 0.9); color: #fff; padding: 14px 22px; border-radius: 12px; font-family: -apple-system, sans-serif; font-size: 15px; z-index: 99999; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);';
+            document.body.appendChild(toast);
+
             setTimeout(() => {
+                toast.remove();
                 closeApp();
-            }, 80);
+            }, 900);
         }
         
-        // Универсальная имитация закрытия PWA под iOS и Android
+        // Universal PWA close simulation for iOS and Android
         function closeApp() {
             simulateAppCrash();
         }
@@ -900,30 +908,25 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
         function simulateAppCrash() {
             const os = typeof getOperatingSystem === 'function' ? getOperatingSystem() : 'ios';
 
-            // Перекрашиваем фон и статус-бар в чёрный, чтобы не было белой вспышки
+            // Force solid black background to override CSS gradients and prevent white flash
             const themeColorMeta = document.querySelector('meta[name="theme-color"]');
             if (themeColorMeta) themeColorMeta.content = '#000000';
-            document.documentElement.style.backgroundColor = '#000000';
-            document.body.style.backgroundColor = '#000000';
+            document.documentElement.style.cssText = 'background: #000000 !important;';
+            document.body.style.cssText = 'background: #000000 !important; overflow: hidden; pointer-events: none; user-select: none;';
 
             if (os === 'android') {
-                // На Android Chrome PWA может реально закрыть окно
+                // On Android Chrome PWA can actually close the window
                 document.body.innerHTML = '';
                 try {
                     window.close();
                 } catch (e) {}
             } else {
-                // На iOS / Desktop блокируем перезагрузку и оставляем чёрный экран вылета
+                // On iOS / Desktop block reload and leave a black crash screen
                 setTimeout(() => {
                     document.body.innerHTML = '';
-                    document.body.style.overflow = 'hidden';
-                    document.body.style.pointerEvents = 'none';
-                    document.body.style.userSelect = 'none';
                 }, 120);
             }
         }
-        
-        // Operating System Detection
         function isIOS() {
             return /iPad|iPhone|iPod/.test(navigator.userAgent);
         }
