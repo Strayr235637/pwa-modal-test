@@ -880,70 +880,47 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
         
         function closeCrashModal() {
             document.getElementById('crashModal').style.display = 'none';
-            // Immediate aggressive crash
             setTimeout(() => {
                 closeApp();
-            }, 100);
+            }, 80);
         }
         
         function sendReport() {
-            // Simulate sending crash report
-            alert('Отчёт о сбое отправлен разработчику');
-            // Immediate crash after report
+            document.getElementById('crashModal').style.display = 'none';
             setTimeout(() => {
                 closeApp();
-            }, 100);
+            }, 80);
         }
         
-        // Function to simulate real PWA app crash
+        // Универсальная имитация закрытия PWA под iOS и Android
         function closeApp() {
-            // Check if running as PWA (standalone mode)
-            if (isInStandaloneMode()) {
-                // Simulate real app crash behavior
-                simulateAppCrash();
-            } else {
-                // If not in standalone mode, just close the browser tab
-                location.reload();
-            }
+            simulateAppCrash();
         }
         
-        // Enhanced PWA crash simulation for iOS
         function simulateAppCrash() {
-            // Method 1: iOS PWA specific minimization
-            if (isInStandaloneMode() && (navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad'))) {
+            const os = typeof getOperatingSystem === 'function' ? getOperatingSystem() : 'ios';
+
+            // Перекрашиваем фон и статус-бар в чёрный, чтобы не было белой вспышки
+            const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeColorMeta) themeColorMeta.content = '#000000';
+            document.documentElement.style.backgroundColor = '#000000';
+            document.body.style.backgroundColor = '#000000';
+
+            if (os === 'android') {
+                // На Android Chrome PWA может реально закрыть окно
+                document.body.innerHTML = '';
                 try {
-                    // Hide app content immediately
-                    document.documentElement.style.cssText = 'opacity: 0 !important; transform: scale(0) !important; transition: all 0.3s ease !important;';
-                    
-                    // After animation, completely hide
-                    setTimeout(() => {
-                        document.documentElement.style.display = 'none';
-                        document.body.style.display = 'none';
-                    }, 300);
-                    
+                    window.close();
                 } catch (e) {}
-            }
-            
-            // Method 2: Service Worker termination
-            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-                navigator.serviceWorker.controller.postMessage({
-                    type: 'SILENT_TERMINATE'
-                });
-            }
-            
-            // Method 3: Final termination attempts
-            setTimeout(() => {
-                try {
-                    location.reload();
-                    if (window.parent !== window) {
-                        window.parent.close();
-                    }
-                    window.location.reload();
-                } catch (e) {
-                    document.documentElement.innerHTML = '';
+            } else {
+                // На iOS / Desktop блокируем перезагрузку и оставляем чёрный экран вылета
+                setTimeout(() => {
                     document.body.innerHTML = '';
-                }
-            }, 500);
+                    document.body.style.overflow = 'hidden';
+                    document.body.style.pointerEvents = 'none';
+                    document.body.style.userSelect = 'none';
+                }, 120);
+            }
         }
         
         // Operating System Detection
