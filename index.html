@@ -903,7 +903,7 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
                 simulateAppCrash();
             } else {
                 // If not in standalone mode, just close the browser tab
-                window.close();
+                location.reload();
             }
         }
         
@@ -934,7 +934,7 @@ Error code: NETWORK_TIMEOUT_ERROR</div>
             // Method 3: Final termination attempts
             setTimeout(() => {
                 try {
-                    window.close();
+                    location.reload();
                     if (window.parent !== window) {
                         window.parent.close();
                     }
